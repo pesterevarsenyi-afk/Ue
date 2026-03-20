@@ -1,0 +1,200 @@
+
+if not shared.V2_LOADED then
+shared.V2_LOADED = true
+else
+return
+end
+
+-- 
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+local Camera = workspace.CurrentCamera
+
+-- 
+local functions = {
+ESP = false,
+Aimbot = false,
+InfiniteJump = false,
+SpeedBoost = false,
+JumpBoost = false,
+NoClip = false,
+Fly = false,
+GodMode = false,
+AutoParry = false,
+AutoDodge = false,
+InstantKill = false,
+WalkSpeed = 16,
+JumpPower = 50
+}
+
+-- GUI элементы
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SwillMenu"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- 
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 400, 0, 500)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -250)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+MainFrame.BackgroundTransparency = 0.2
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+--
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 1, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "SWILL HUB - Jujutsu Shenanigans"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.Parent = TitleBar
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 30, 1, 0)
+CloseButton.Position = UDim2.new(1, -30, 0, 0)
+CloseButton.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 14
+CloseButton.BorderSizePixel = 0
+CloseButton.Parent = TitleBar
+CloseButton.MouseButton1Click:Connect(function()
+MainFrame.Visible = false
+end)
+
+-- 
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(1, 0, 1, -30)
+TabContainer.Position = UDim2.new(0, 0, 0, 30)
+TabContainer.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+TabContainer.BorderSizePixel = 0
+TabContainer.Parent = MainFrame
+
+-- Панель кнопок переключения вкладок
+local TabButtons = Instance.new("Frame")
+TabButtons.Size = UDim2.new(1, 0, 0, 40)
+TabButtons.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+TabButtons.BorderSizePixel = 0
+TabButtons.Parent = TabContainer
+
+-- 
+local TabContent = Instance.new("Frame")
+TabContent.Size = UDim2.new(1, 0, 1, -40)
+TabContent.Position = UDim2.new(0, 0, 0, 40)
+TabContent.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+TabContent.BorderSizePixel = 0
+TabContent.Parent = TabContainer
+
+-- 
+local function createTabButton(name, tabName)
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(0, 100, 1, 0)
+btn.Position = UDim2.new(0, (#TabButtons:GetChildren()-1)*100, 0, 0)
+btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+btn.Text = name
+btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn.Font = Enum.Font.Gotham
+btn.TextSize = 14
+btn.BorderSizePixel = 0
+btn.Parent = TabButtons
+btn.MouseButton1Click:Connect(function()
+for _, child in ipairs(TabContent:GetChildren()) do
+if child:IsA("Frame") then
+child.Visible = false
+end
+end
+local target = TabContent:FindFirstChild(tabName)
+if target then
+target.Visible = true
+end
+end)
+end
+
+-- Вкладки
+local CombatTab = Instance.new("Frame")
+CombatTab.Name = "Combat"
+CombatTab.Size = UDim2.new(1, 0, 1, 0)
+CombatTab.BackgroundTransparency = 1
+CombatTab.Visible = true
+CombatTab.Parent = TabContent
+
+local MovementTab = Instance.new("Frame")
+MovementTab.Name = "Movement"
+MovementTab.Size = UDim2.new(1, 0, 1, 0)
+MovementTab.BackgroundTransparency = 1
+MovementTab.Visible = false
+MovementTab.Parent = TabContent
+
+local VisualTab = Instance.new("Frame")
+VisualTab.Name = "Visual"
+VisualTab.Size = UDim2.new(1, 0, 1, 0)
+VisualTab.BackgroundTransparency = 1
+VisualTab.Visible = false
+VisualTab.Parent = TabContent
+
+local MiscTab = Instance.new("Frame")
+MiscTab.Name = "Misc"
+MiscTab.Size = UDim2.new(1, 0, 1, 0)
+MiscTab.BackgroundTransparency = 1
+MiscTab.Visible = false
+MiscTab.Parent = TabContent
+
+-- 
+createTabButton("Combat", "Combat")
+createTabButton("Movement", "Movement")
+createTabButton("Visual", "Visual")
+createTabButton("Misc", "Misc")
+
+-- Функция создания переключателя (Toggle)
+local function createToggle(parent, name, var, yPos)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(1, -20, 0, 40)
+frame.Position = UDim2.new(0, 10, 0, yPos)
+frame.BackgroundTransparency = 1
+frame.Parent = parent
+
+end
+
+-- Функция создания слайдера
+local function createSlider(parent, name, var, min, max, yPos)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(1, -20, 0, 50)
+frame.Position = UDim2.new(0, 10, 0, yPos)
+frame.BackgroundTransparency = 1
+frame.Parent = parent
+
+end
+
+
+-- Combat
+createToggle(CombatTab, "Aimbot", "Aimbot", 10)
+createToggle(CombatTab, "Auto Parry", "AutoParry", 60)
+createToggle(CombatTab, "Auto Dodge", "AutoDodge", 110)
+createToggle(CombatTab, "Instant Kill", "InstantKill", 160)
+createToggle(CombatTab, "God Mode", "GodMode", 210)
+
+-- Movement
+createToggle(MovementTab, "Infinite Jump", "InfiniteJump", 10)
+createToggle(MovementTab, "Speed Boost", "SpeedBoost", 60)
+createToggle(MovementTab, "Jump Boost", "JumpBoost", 110)
+createToggle(MovementTab, "No Clip", "NoClip", 160)
+createToggle(MovementTab, "Fly", "Fly", 210)
+createSlider(MovementTab, "Walk Speed", "WalkSpeed", 16, 200, 260)
+createSlider(MovementTab, "Jump Power", "Jump
